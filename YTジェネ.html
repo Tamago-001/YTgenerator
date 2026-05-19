@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配信＆コメントカスタマイザー</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* カスタムスクロールバーのデザイン */
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background-color: rgba(128,128,128,0.3);
+          border-radius: 99px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background-color: rgba(128,128,128,0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex flex-col font-sans text-gray-900 min-h-screen">
+      
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm select-none">
+        <div class="flex items-center gap-3">
+            <div class="bg-red-600 text-white p-2 rounded-lg font-bold flex items-center gap-1.5 text-sm tracking-wider">
+                <i data-lucide="video" class="w-4 h-4"></i> LIVE
+            </div>
+            <h1 class="text-xl font-bold text-gray-800">配信＆コメントカスタマイザー</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+            <button id="btn-toggle-panel" onclick="togglePanel()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold border transition bg-zinc-800 border-zinc-800 text-white hover:bg-zinc-900 shadow-sm">
+                <i data-lucide="eye-off" class="w-4 h-4"></i> 設定パネルを隠す
+            </button>
+            <div class="h-4 w-[1px] bg-gray-300 hidden sm:block"></div>
+            <div class="flex items-center gap-2">
+                <span class="text-sm text-gray-500 font-medium">チャット背景色:</span>
+                <button id="btn-theme-white" onclick="setTheme('white')" class="px-4 py-1.5 rounded-full text-xs font-bold border transition bg-white border-red-500 text-red-500 shadow-sm">
+                    白色
+                </button>
+                <button id="btn-theme-black" onclick="setTheme('black')" class="px-4 py-1.5 rounded-full text-xs font-bold border transition bg-gray-100 text-gray-600 hover:bg-gray-200">
+                    黒色
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-1 flex flex-col xl:flex-row p-4 lg:p-6 gap-6 max-w-[1700px] w-full mx-auto">
+        
+        <div id="control-panel" class="w-full xl:w-1/3 flex flex-col gap-6 transition-all duration-300">
+          
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4">
+                <h2 class="text-lg font-bold border-b pb-2 flex items-center gap-2 text-gray-800">
+                    <i data-lucide="sparkles" class="text-red-500 w-5 h-5"></i> 配信者 & 動画情報の設定
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1">チャンネル名</label>
+                        <input type="text" id="input-channel-name" value="ねっと AIチャンネル" class="w-full p-2 border border-gray-200 rounded text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-500 mb-1">登録者数（例: 12.5万）</label>
+                        <input type="text" id="input-subscribers" value="12.5万" class="w-full p-2 border border-gray-200 rounded text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="flex gap-4 items-center">
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">アイコン変更</label>
+                        <button onclick="document.getElementById('file-channel-icon').click()" class="w-full py-2 px-3 border border-dashed border-gray-300 rounded text-xs text-gray-600 hover:bg-gray-50 transition flex items-center justify-center gap-2">
+                            <i data-lucide="camera" class="w-3 h-3"></i> 画像をアップロード
+                        </button>
+                        <input type="file" id="file-channel-icon" class="hidden" accept="image/*">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">配信画面イメージ</label>
+                        <button onclick="document.getElementById('file-video-thumbnail').click()" class="w-full py-2 px-3 border border-dashed border-gray-300 rounded text-xs text-gray-600 hover:bg-gray-50 transition flex items-center justify-center gap-2">
+                            <i data-lucide="camera" class="w-3 h-3"></i> 配信中画像をアップ
+                        </button>
+                        <input type="file" id="file-video-thumbnail" class="hidden" accept="image/*">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">配信のタイトル</label>
+                    <input type="text" id="input-video-title" value="【生配信】視聴者のコメントにAIがリアルタイムで回答する検証枠！" class="w-full p-2 border border-gray-200 rounded text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">同時視聴者数</label>
+                    <input type="text" id="input-viewer-count" value="3,450" class="w-full p-2 border border-gray-200 rounded text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4">
+                <h2 class="text-lg font-bold border-b pb-2 flex items-center gap-2 text-gray-800">
+                    <i data-lucide="message-square" class="text-blue-500 w-5 h-5"></i> コメント・スパチャ作成
+                </h2>
+
+                <div class="flex gap-4 items-center">
+                    <div class="relative group cursor-pointer" onclick="document.getElementById('file-chat-avatar').click()">
+                        <img id="btn-chat-avatar-preview" src="" alt="Avatar" class="w-12 h-12 rounded-full object-cover border border-gray-200 hover:brightness-90 transition">
+                        <div class="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                            <i data-lucide="camera" class="text-white w-4 h-4"></i>
+                        </div>
+                        <input type="file" id="file-chat-avatar" class="hidden" accept="image/*">
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-bold text-gray-500">ユーザー名</label>
+                            <span id="avatar-status-tip" class="text-[10px] text-blue-600 font-medium">※画像未設定のため文字アイコンになります</span>
+                        </div>
+                        <input type="text" id="input-chat-name" value="視聴者A" class="w-full p-2 border border-gray-200 rounded text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-100">
+                    <span class="text-sm font-bold text-red-700">スーパーチャット (スパチャ)にする</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="sc-toggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                    </label>
+                </div>
+
+                <div id="sc-amount-section" class="hidden space-y-2 border-l-4 border-red-500 pl-3 py-1 bg-gray-50 rounded-r-lg p-2">
+                    <label class="block text-xs font-bold text-gray-500">スパチャ金額 (¥)</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="selectAmount(100, this)" class="sc-amount-btn px-3 py-1 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">¥100</button>
+                        <button type="button" onclick="selectAmount(500, this)" class="sc-amount-btn px-3 py-1 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">¥500</button>
+                        <button type="button" onclick="selectAmount(1000, this)" class="sc-amount-btn px-3 py-1 rounded-full text-xs font-bold transition bg-red-600 text-white">¥1,000</button>
+                        <button type="button" onclick="selectAmount(5000, this)" class="sc-amount-btn px-3 py-1 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">¥5,000</button>
+                        <button type="button" onclick="selectAmount(10000, this)" class="sc-amount-btn px-3 py-1 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300">¥10,000</button>
+                    </div>
+                    <input type="number" id="input-sc-amount" value="1000" class="w-full p-2 border border-gray-200 rounded text-sm outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">コメント本文</label>
+                    <textarea id="input-chat-text" class="w-full p-2 border border-gray-200 rounded text-sm h-20 outline-none focus:ring-2 focus:ring-red-500 resize-none" placeholder="メッセージを入力..."></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button onclick="addChatMessage()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="send" class="w-4 h-4"></i> コメント送信
+                    </button>
+                    <button onclick="addRandomChat()" class="bg-zinc-800 hover:bg-zinc-900 text-white text-sm font-bold py-2.5 px-4 rounded-lg flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> ランダム追加
+                    </button>
+                </div>
+
+                <button onclick="clearAllChats()" class="w-full text-center text-xs text-red-500 hover:text-red-700 font-bold mt-2">
+                    全てのコメントをリセット
+                </button>
+            </div>
+        </div>
+
+        <div id="preview-area" class="flex-1 bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col gap-4 transition-all duration-300">
+          
+            <div class="flex justify-between items-center border-b pb-3 text-gray-500 text-xs font-bold tracking-wider select-none">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-ping"></span>
+                    プレビュー画面
+                </div>
+                <div id="screen-status-tip" class="text-zinc-400 font-normal hidden xl:block">※上の「設定パネルを隠す」を押すと大画面になります</div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+                <div class="lg:col-span-2 space-y-4">
+              
+                    <div id="video-player-canvas" class="aspect-video bg-zinc-950 rounded-xl relative overflow-hidden shadow-md flex items-center justify-center">
+                        <div id="video-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-white/90 p-6 text-center select-none bg-gradient-to-br from-zinc-900 to-black">
+                            <i data-lucide="video" class="text-red-500 mb-3 animate-pulse w-12 h-12"></i>
+                            <p class="font-bold text-lg mb-1">配信中シミュレーション映像</p>
+                            <p class="text-xs text-zinc-400 max-w-sm">「配信画像設定」からアップロードした画像がここに表示されます。</p>
+                            <div class="absolute bottom-4 left-4 flex items-center gap-2 bg-black/60 px-3 py-1.5 rounded text-xs">
+                                <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                                <span>LIVE 01:23:45</span>
+                            </div>
+                        </div>
+                        <img id="preview-video-img" src="" alt="Live Stream" class="w-full h-full object-cover hidden">
+                    </div>
+
+                    <div class="space-y-2">
+                        <h3 id="preview-video-title" class="font-bold text-lg md:text-xl text-gray-900 leading-snug">【生配信】視聴者のコメントにAIがリアルタイムで回答する検証枠！</h3>
+                        <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-gray-600 bg-gray-50 p-2.5 rounded-lg border border-gray-100 select-none">
+                            <span class="text-red-600 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-red-600 inline-block"></span>
+                                ライブ配信中
+                            </span>
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="users" class="w-3 h-3"></i> <span id="preview-viewer-count">3,450人</span>が視聴中
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between border-t border-gray-100 pt-4 select-none">
+                        <div class="flex items-center gap-3">
+                            <img id="preview-channel-icon" src="" alt="Channel Icon" class="w-10 h-10 rounded-full object-cover border border-gray-200">
+                            <div>
+                                <h4 id="preview-channel-name" class="font-bold text-sm text-gray-950">ねっと AIチャンネル</h4>
+                                <p id="preview-subscribers" class="text-xs text-gray-500">チャンネル登録者数 12.5万人</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-4 py-2 rounded-full shadow-sm transition">
+                                チャンネル登録
+                            </button>
+                            <button class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs px-4 py-2 rounded-full transition">
+                                メンバーになる
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div id="chat-box-container" class="w-full rounded-xl border flex flex-col h-[520px] transition-colors duration-300 shadow-md bg-white border-gray-200 text-gray-900">
+                        <div id="chat-box-header" class="p-3 border-b flex justify-between items-center text-sm font-bold border-gray-200 bg-gray-50 select-none">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="message-square" class="text-red-500 w-4 h-4"></i>
+                                上位のチャット
+                            </span>
+                            <span class="opacity-60 text-xs">▼</span>
+                        </div>
+
+                        <div id="chat-messages-container" class="flex-1 overflow-y-auto p-3 space-y-3 custom-scrollbar">
+                            </div>
+
+                        <div id="chat-box-footer" class="p-3 border-t text-xs flex gap-2 items-center border-gray-200 bg-gray-50 text-gray-400 select-none">
+                            <div class="w-6 h-6 rounded-full bg-red-600/10 flex items-center justify-center text-red-500 font-bold">
+                                ¥
+                            </div>
+                            <div class="chat-input-placeholder flex-1 rounded-full px-3 py-1.5 bg-gray-200/60">
+                                チャットを入力...
+                            </div>
+                            <div class="opacity-60 text-sm">0/200</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // デフォルトアイコン判定用プレースホルダー
+        const INITIAL_AVATAR_MARKER = 'INITIAL_AVATAR_MARKER';
+        const DEFAULT_CHANNEL_ICON = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff0000" width="100%" height="100%"><circle cx="12" cy="12" r="12" fill="%23ff0000"/><polygon points="10,8 16,12 10,16" fill="%23fff"/></svg>';
+        // プレビュー表示用の薄いグレーの丸
+        const PREVIEW_PLACEHOLDER_AVATAR = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ccc" width="100%" height="100%"><circle cx="12" cy="12" r="12" fill="%23eee"/><text x="12" y="15" font-family="sans-serif" font-size="10" fill="%23999" text-anchor="middle">文字</text></svg>';
+
+        // 状態データ
+        let currentTheme = 'white';
+        let selectedAmount = 1000;
+        let currentChatAvatar = INITIAL_AVATAR_MARKER; // 初期値は文字アイコンマーカー
+        let isPanelVisible = true; // パネルの表示フラグ
+
+        let messages = [
+            { id: 1, name: 'AIアシスタント', text: '画面上の「設定パネルを隠す」ボタンで、このプレビュー画面を大きく広げられます！', isSuperChat: false, amount: 0, avatarUrl: INITIAL_AVATAR_MARKER, timestamp: '12:00' },
+            { id: 2, name: 'ねっと信者', text: 'アイコン未設定なら自動でGoogleアカウントみたいに2文字の文字アイコンになります！すごすぎ！', isSuperChat: true, amount: 5000, avatarUrl: INITIAL_AVATAR_MARKER, timestamp: '12:01' }
+        ];
+
+        // YouTube公式スパチャカラー
+        function getSuperChatStyle(amount) {
+            if (amount < 200) return { headerBg: '#1565c0', bodyBg: '#1e88e5', textColor: '#ffffff' };
+            if (amount < 500) return { headerBg: '#00b0ff', bodyBg: '#40c4ff', textColor: '#000000' };
+            if (amount < 1000) return { headerBg: '#00bfa5', bodyBg: '#1de9b6', textColor: '#000000' };
+            if (amount < 2000) return { headerBg: '#ffb300', bodyBg: '#ffca28', textColor: '#000000' };
+            if (amount < 5000) return { headerBg: '#e65100', bodyBg: '#f57c00', textColor: '#ffffff' };
+            if (amount < 10000) return { headerBg: '#c2185b', bodyBg: '#d81b60', textColor: '#ffffff' };
+            return { headerBg: '#d00000', bodyBg: '#e63946', textColor: '#ffffff' };
+        }
+
+        // HTMLエスケープ
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function(match) {
+                const escape = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+                return escape[match];
+            });
+        }
+
+        // Google風2文字イニシャルアイコンを生成するCSSクラス取得関数
+        function getInitialAvatarElement(name, sizeClass = 'w-6 h-6 text-[10px]') {
+            const cleanName = name.trim();
+            const initials = cleanName.substring(0, 2) || '名無';
+            
+            // 名前を元に背景色を固定ハッシュ決定（Googleっぽい綺麗なカラフル配色）
+            const colors = ['bg-red-500', 'bg-blue-500', 'bg-green-600', 'bg-yellow-600', 'bg-purple-500', 'bg-pink-500', 'bg-indigo-500', 'bg-teal-600'];
+            let charCodeSum = 0;
+            for(let i=0; i<cleanName.length; i++) charCodeSum += cleanName.charCodeAt(i);
+            const colorClass = colors[charCodeSum % colors.length];
+
+            return `<div class="${sizeClass} rounded-full flex items-center justify-center text-white font-bold ${colorClass} flex-shrink-0 select-none tracking-tighter">${escapeHtml(initials)}</div>`;
+        }
+
+        // 設定パネルの表示・非表示切り替え
+        function togglePanel() {
+            const panel = document.getElementById('control-panel');
+            const btn = document.getElementById('btn-toggle-panel');
+            isPanelVisible = !isPanelVisible;
+
+            if (isPanelVisible) {
+                panel.classList.remove('hidden');
+                btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i> 設定パネルを隠す`;
+            } else {
+                panel.classList.add('hidden');
+                btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i> 設定パネルを表示`;
+            }
+            lucide.createIcons();
+        }
+
+        // メッセージ全体のレンダリング
+        function renderMessages() {
+            const container = document.getElementById('chat-messages-container');
+            container.innerHTML = '';
+
+            if (messages.length === 0) {
+                container.innerHTML = `<div class="text-center mt-24 text-xs opacity-40">チャットメッセージがありません。<br />左のパネルから送信してください。</div>`;
+                return;
+            }
+
+            messages.forEach(msg => {
+                const msgEl = document.createElement('div');
+                msgEl.className = 'group relative transition-all duration-200';
+
+                // アバター部分のHTML生成 (画像かイニシャルか)
+                let avatarHtml = '';
+                if (msg.avatarUrl === INITIAL_AVATAR_MARKER) {
+                    avatarHtml = getInitialAvatarElement(msg.name, msg.isSuperChat ? 'w-8 h-8 text-[11px]' : 'w-6 h-6 text-[9px]');
+                } else {
+                    const imgSize = msg.isSuperChat ? 'w-8 h-8' : 'w-6 h-6';
+                    avatarHtml = `<img src="${msg.avatarUrl}" alt="" class="${imgSize} rounded-full flex-shrink-0 object-cover border border-gray-200" />`;
+                }
+
+                if (!msg.isSuperChat) {
+                    const nameColor = currentTheme === 'white' ? 'text-gray-500' : 'text-zinc-400';
+                    msgEl.innerHTML = `
+                        <button onclick="deleteChat(${msg.id})" class="absolute -top-1 -right-1 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition shadow-md z-20" title="コメント削除">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        </button>
+                        <div class="flex gap-2.5 items-start text-[13px] leading-5 hover:bg-black/5 dark:hover:bg-white/5 p-1 rounded transition">
+                            ${avatarHtml}
+                            <div class="flex-1 min-w-0">
+                                <span class="font-bold mr-2 text-xs truncate max-w-[120px] inline-block align-bottom ${nameColor}">
+                                    ${escapeHtml(msg.name)}
+                                </span>
+                                <span class="break-words font-normal">${escapeHtml(msg.text)}</span>
+                            </div>
+                            <span class="text-[10px] opacity-30 mt-1 flex-shrink-0">${msg.timestamp}</span>
+                        </div>`;
+                } else {
+                    const colors = getSuperChatStyle(msg.amount);
+                    let bodyHtml = '';
+                    if (msg.text.trim()) {
+                        bodyHtml = `<div class="px-3.5 py-2.5 break-words font-medium text-xs" style="background-color: ${colors.bodyBg}; color: ${colors.textColor}">${escapeHtml(msg.text)}</div>`;
+                    }
+                    msgEl.innerHTML = `
+                        <button onclick="deleteChat(${msg.id})" class="absolute -top-1 -right-1 bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition shadow-md z-20" title="コメント削除">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        </button>
+                        <div class="rounded-lg overflow-hidden shadow-md my-1 select-none text-[13px]">
+                            <div class="flex items-center gap-2.5 px-3.5 py-2.5" style="background-color: ${colors.headerBg}; color: ${colors.textColor}">
+                                ${avatarHtml}
+                                <div class="flex-1 min-w-0">
+                                    <div class="opacity-90 font-semibold truncate text-[11px]">${escapeHtml(msg.name)}</div>
+                                    <div class="font-bold text-[14px]">￥${msg.amount.toLocaleString()}</div>
+                                </div>
+                                <span class="text-[10px] opacity-80">${msg.timestamp}</span>
+                            </div>
+                            ${bodyHtml}
+                        </div>`;
+                }
+                container.appendChild(msgEl);
+            });
+
+            lucide.createIcons();
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // コメント削除
+        function deleteChat(id) {
+            messages = messages.filter(m => m.id !== id);
+            renderMessages();
+        }
+
+        function clearAllChats() {
+            messages = [];
+            renderMessages();
+        }
+
+        // 手動送信
+        function addChatMessage() {
+            const nameInput = document.getElementById('input-chat-name');
+            const textInput = document.getElementById('input-chat-text');
+            const scToggle = document.getElementById('sc-toggle');
+            const amountInput = document.getElementById('input-sc-amount');
+
+            const name = nameInput.value.trim() || '名無しさん';
+            const text = textInput.value;
+            const isSuperChat = scToggle.checked;
+            const amount = isSuperChat ? Number(amountInput.value) : 0;
+
+            if (!text.trim() && !isSuperChat) return;
+
+            const now = new Date();
+            const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            messages.push({
+                id: Date.now(),
+                name: name,
+                text: text,
+                isSuperChat: isSuperChat,
+                amount: amount,
+                avatarUrl: currentChatAvatar, // 独自画像か、MARKERのままか
+                timestamp: timestamp
+            });
+
+            textInput.value = '';
+            renderMessages();
+        }
+
+        // ランダムコメント生成
+        function addRandomChat() {
+            const randomNames = ['JKライダー', 'マッスル山田', 'Kento_Game', 'タピオカ大佐', '猫耳ゆあ', '世界の終わり風'];
+            const randomTexts = ['天才すぎてワロタｗｗ', 'うおおおおお！！', 'まって、それ初耳なんだが', 'さすがすぎるなー。', '神配信助かる', '高評価おしました！'];
+            const randomName = randomNames[Math.floor(Math.random() * randomNames.length)];
+            const randomText = randomTexts[Math.floor(Math.random() * randomTexts.length)];
+            const isSC = Math.random() > 0.75;
+            const scAmounts = [200, 500, 1000, 2000, 5000, 10000];
+            const randomAmount = scAmounts[Math.floor(Math.random() * scAmounts.length)];
+
+            const now = new Date();
+            const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            messages.push({
+                id: Date.now(),
+                name: randomName,
+                text: isSC ? '神配信いつも元気をくれてありがとう！' : randomText,
+                isSuperChat: isSC,
+                amount: isSC ? randomAmount : 0,
+                avatarUrl: INITIAL_AVATAR_MARKER, // ランダムは文字アイコン固定
+                timestamp: timestamp
+            });
+            renderMessages();
+        }
+
+        // スパチャ金額選択
+        function selectAmount(amount, element) {
+            selectedAmount = amount;
+            document.getElementById('input-sc-amount').value = amount;
+            document.querySelectorAll('.sc-amount-btn').forEach(btn => {
+                btn.className = 'sc-amount-btn px-3 py-1 rounded-full text-xs font-bold transition bg-gray-200 text-gray-700 hover:bg-gray-300';
+            });
+            element.className = 'sc-amount-btn px-3 py-1 rounded-full text-xs font-bold transition bg-red-600 text-white';
+        }
+
+        // テーマ切り替え
+        function setTheme(theme) {
+            currentTheme = theme;
+            const chatBox = document.getElementById('chat-box-container');
+            const chatHeader = document.getElementById('chat-box-header');
+            const chatFooter = document.getElementById('chat-box-footer');
+            const btnWhite = document.getElementById('btn-theme-white');
+            const btnBlack = document.getElementById('btn-theme-black');
+
+            if (theme === 'white') {
+                chatBox.className = 'w-full rounded-xl border flex flex-col h-[520px] transition-colors duration-300 shadow-md bg-white border-gray-200 text-gray-900';
+                chatHeader.className = 'p-3 border-b flex justify-between items-center text-sm font-bold border-gray-200 bg-gray-50';
+                chatFooter.className = 'p-3 border-t text-xs flex gap-2 items-center border-gray-200 bg-gray-50 text-gray-400';
+                chatFooter.querySelector('.chat-input-placeholder').className = 'chat-input-placeholder flex-1 rounded-full px-3 py-1.5 bg-gray-200/60';
+                btnWhite.className = 'px-4 py-1.5 rounded-full text-xs font-bold border transition bg-white border-red-500 text-red-500 shadow-sm';
+                btnBlack.className = 'px-4 py-1.5 rounded-full text-xs font-bold border transition bg-gray-100 text-gray-600 hover:bg-gray-200';
+            } else {
+                chatBox.className = 'w-full rounded-xl border flex flex-col h-[520px] transition-colors duration-300 shadow-md bg-[#0f0f0f] border-zinc-800 text-zinc-100';
+                chatHeader.className = 'p-3 border-b flex justify-between items-center text-sm font-bold border-zinc-800 bg-[#161616]';
+                chatFooter.className = 'p-3 border-t text-xs flex gap-2 items-center border-zinc-800 bg-[#161616] text-zinc-500';
+                chatFooter.querySelector('.chat-input-placeholder').className = 'chat-input-placeholder flex-1 rounded-full px-3 py-1.5 bg-zinc-800';
+                btnWhite.className = 'px-4 py-1.5 rounded-full text-xs font-bold border transition bg-gray-100 text-gray-600 hover:bg-gray-200';
+                btnBlack.className = 'px-4 py-1.5 rounded-full text-xs font-bold border transition bg-zinc-800 border-red-500 text-red-400 shadow-sm';
+            }
+            renderMessages();
+        }
+
+        window.onload = function() {
+            document.getElementById('preview-channel-icon').src = DEFAULT_CHANNEL_ICON;
+            document.getElementById('btn-chat-avatar-preview').src = PREVIEW_PLACEHOLDER_AVATAR;
+
+            // 各同期処理
+            document.getElementById('input-channel-name').addEventListener('input', e => {
+                document.getElementById('preview-channel-name').innerText = e.target.value || 'チャンネル名';
+            });
+            document.getElementById('input-subscribers').addEventListener('input', e => {
+                document.getElementById('preview-subscribers').innerText = `チャンネル登録者数 ${e.target.value || '0'}人`;
+            });
+            document.getElementById('input-video-title').addEventListener('input', e => {
+                document.getElementById('preview-video-title').innerText = e.target.value || '動画タイトル';
+            });
+            document.getElementById('input-viewer-count').addEventListener('input', e => {
+                document.getElementById('preview-viewer-count').innerText = `${e.target.value || '0'}人`;
+            });
+
+            document.getElementById('sc-toggle').addEventListener('change', e => {
+                const scSection = document.getElementById('sc-amount-section');
+                if (e.target.checked) scSection.classList.remove('hidden');
+                else scSection.classList.add('hidden');
+            });
+
+            // ファイルアップロードのバインド
+            function bindImageUpload(inputId, previewId, callback) {
+                document.getElementById(inputId).addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            if (previewId) {
+                                const img = document.getElementById(previewId);
+                                img.src = event.target.result;
+                                img.classList.remove('hidden');
+                            }
+                            if (callback) callback(event.target.result);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+
+            bindImageUpload('file-channel-icon', 'preview-channel-icon');
+            bindImageUpload('file-video-thumbnail', 'preview-video-img', () => {
+                document.getElementById('video-placeholder').classList.add('hidden');
+            });
+
+            // チャット用カスタム画像設定
+            bindImageUpload('file-chat-avatar', 'btn-chat-avatar-preview', (data) => { 
+                currentChatAvatar = data; 
+                document.getElementById('avatar-status-tip').innerText = "※カスタム画像がセットされています";
+                document.getElementById('avatar-status-tip').className = "text-[10px] text-green-600 font-medium";
+            });
+
+            renderMessages();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
